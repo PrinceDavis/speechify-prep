@@ -1,0 +1,27 @@
+import numpy as np
+from typing import Literal
+
+
+def get_axis(
+    audio_signal: np.ndarray, dimension: Literal["time", "channels"]
+) -> int | None:
+    if dimension not in ("time", "channels"):
+        raise ValueError(f"Invalid dimension: {dimension}")
+
+    if audio_signal.ndim == 1:
+        return 0 if dimension == "time" else None
+
+    if audio_signal.ndim != 2:
+        raise ValueError("Expected a 1D or 2D audio signal")
+
+    rows, cols = audio_signal.shape
+
+    if rows == cols:
+        raise ValueError("Cannot infer axes from equal dimensions")
+
+    if rows == 0 or cols == 0:
+        raise ValueError("Cannot infer axes from empty audio")
+
+    time_axis = 0 if rows > cols else 1
+
+    return time_axis if dimension == "time" else 1 - time_axis
