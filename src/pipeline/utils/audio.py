@@ -1,4 +1,5 @@
 from typing import Literal
+import wave
 
 import numpy as np
 
@@ -51,5 +52,21 @@ def serialize_pcm16(pcm: np.ndarray) -> bytes:
     if axis is None:
         raise ValueError("Cannot serialize audio signal with no time axis")
     if axis == 1:
-        pcm = pcm.T.copy()
+        pcm = pcm.T
     return pcm.astype("<i2", copy=False).tobytes()
+
+
+def write_wav(path: str, waveform: np.ndarray, sample_rate: int) -> None:
+    """Write a waveform to a WAV file"""
+
+    channels = 1
+    axis = get_axis(waveform, "channels")
+    if axis is not None:
+        channels = waveform.shape[axis]
+    pcm = encode_pcm16(waveform)
+    serialized_pcm = serialize_pcm16(pcm)
+    with wave.open(path, "wb") as wav:
+        wav.setnchannels(channels)
+        wav.setsampwidth(pcm.itemsize)
+        wav.setframerate(sample_rate)
+        wav.writeframes(serialized_pcm)

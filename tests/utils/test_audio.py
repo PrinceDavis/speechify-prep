@@ -1,7 +1,15 @@
 import numpy as np
+import wave
 import pytest
+import os
 
-from pipeline.utils.audio import encode_pcm16, get_axis, calculate_duration, serialize_pcm16
+from pipeline.utils.audio import (
+    encode_pcm16,
+    get_axis,
+    calculate_duration,
+    serialize_pcm16,
+    write_wav,
+)
 
 
 def test_get_axis():
@@ -93,3 +101,20 @@ def test_serialize_pcm16(pcm, expected):
     assert isinstance(result, bytes)
     assert len(result) == pcm.nbytes
     assert result == expected
+
+
+def test_write_mono_wav(tmp_path, sine_wave_factory):
+    sample_rate = 16000
+    waveform = sine_wave_factory(
+        frequency=440, sample_rate=sample_rate, duration=2.0, amplitude=0.5
+    )
+    path = str(tmp_path / "test.wav")
+
+    write_wav(path, waveform, sample_rate)
+
+    assert os.path.exists(path)
+    with wave.open(path, "rb") as wav:
+        assert wav.getnchannels() == 1
+        assert wav.getsampwidth() == 2
+        assert wav.getframerate() == sample_rate
+        assert wav.getnframes() == 32000
