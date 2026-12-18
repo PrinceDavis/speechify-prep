@@ -28,6 +28,7 @@ def test_sine_wave_frequency(sine_wave_factory):
     assert estimated_frequency == pytest.approx(440, abs=0.5)
 
 
-def test_invalid_sample_rate(sine_wave_factory):
+@pytest.mark.parametrize("sample_rate", [-1, 0.0 - 16000])
+def test_invalid_sample_rate(sine_wave_factory, sample_rate):
     with pytest.raises(ValueError):
-        sine_wave_factory(440, 0, 2.0, 0.5)
+        sine_wave_factory(440, sample_rate, 2.0, 0.5)
