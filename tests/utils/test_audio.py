@@ -1,6 +1,7 @@
 import numpy as np
+import pytest
 
-from pipeline.utils.audio import get_axis
+from pipeline.utils.audio import encode_pcm16, get_axis
 
 
 def test_get_axis():
@@ -24,3 +25,22 @@ def test_get_axis():
     )
     assert get_axis(signal, "time") == 0
     assert get_axis(signal, "channels") == 1
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        (np.array([-1.0], dtype=np.float32), np.array([-32768], dtype=np.int16)),
+        (np.array([-0.75], dtype=np.float32), np.array([-24576], dtype=np.int16)),
+        (np.array([-0.5], dtype=np.float32), np.array([-16384], dtype=np.int16)),
+        (np.array([0.0], dtype=np.float32), np.array([0], dtype=np.int16)),
+        (np.array([0.5], dtype=np.float32), np.array([16384], dtype=np.int16)),
+        (np.array([0.75], dtype=np.float32), np.array([24576], dtype=np.int16)),
+        (np.array([1.0], dtype=np.float32), np.array([32767], dtype=np.int16)),
+    ],
+)
+def test_encode_pcm16(case):
+    waveform, expected = case
+    encoded = encode_pcm16(waveform)
+    np.testing.assert_array_equal(encoded, expected)
+    assert encoded.dtype == np.int16
