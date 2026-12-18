@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pipeline.utils.audio import encode_pcm16, get_axis
+from pipeline.utils.audio import encode_pcm16, get_axis, calculate_duration
 
 
 def test_get_axis():
@@ -51,3 +51,19 @@ def test_encoding_pcm16_preserves_original_waveform():
     original_waveform = waveform.copy()
     encode_pcm16(waveform)
     np.testing.assert_array_equal(waveform, original_waveform)
+
+
+@pytest.mark.parametrize(
+    "cases",
+    [
+        (np.zeros(32000, dtype=np.int16), 16000, 2.0),
+        (np.zeros((32000, 2), dtype=np.int16), 16000, 2.0),
+        (np.zeros((2, 32000), dtype=np.int16), 16000, 2.0),
+        (np.zeros(8000, dtype=np.int16), 16000, 0.5),
+        (np.zeros((48000, 2), dtype=np.int16), 48000, 1.0),
+    ],
+)
+def test_calculate_duration(cases):
+    audio_signal, sample_rate, expected = cases
+    duration = calculate_duration(audio_signal, sample_rate)
+    assert duration == expected

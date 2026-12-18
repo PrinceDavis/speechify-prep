@@ -27,6 +27,19 @@ def get_axis(audio_signal: np.ndarray, dimension: Literal["time", "channels"]) -
 
 
 def encode_pcm16(waveform: np.ndarray) -> np.ndarray:
+    """Encode a waveform to PCM16"""
     scale_factor = 32768.0
     pcm_waveform = waveform * scale_factor
     return np.clip(pcm_waveform, -32768, 32767).astype(np.int16)
+
+
+def calculate_duration(audio_signal: np.ndarray, sample_rate: int) -> float:
+    """Calculate the duration of an audio signal in seconds"""
+
+    if sample_rate <= 0:
+        raise ValueError("Sample rate must be positive")
+
+    axis = get_axis(audio_signal, "time")
+    if axis is None:
+        raise ValueError("Cannot calculate duration of audio signal with no time axis")
+    return audio_signal.shape[axis] / sample_rate
