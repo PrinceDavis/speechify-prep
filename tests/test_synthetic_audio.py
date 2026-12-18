@@ -38,3 +38,15 @@ def test_invalid_sample_rate(sine_wave_factory, sample_rate):
 def test_invalid_duration(sine_wave_factory, duration):
     with pytest.raises(ValueError):
         sine_wave_factory(440, 16000, duration, 0.5)
+
+
+@pytest.mark.parametrize("amplitude", [-1.0, -0.01, 1.01, 2.0])
+def test_invalid_amplitude(sine_wave_factory, amplitude):
+    with pytest.raises(ValueError):
+        sine_wave_factory(440, 16000, 2.0, amplitude)
+
+
+@pytest.mark.parametrize("amplitude", [0.0, 0.5, 1.0])
+def test_valid_amplitude(sine_wave_factory, amplitude):
+    sine_wave = sine_wave_factory(440, 16000, 2.0, amplitude)
+    assert np.max(np.abs(sine_wave)) == pytest.approx(amplitude, abs=0.001)
