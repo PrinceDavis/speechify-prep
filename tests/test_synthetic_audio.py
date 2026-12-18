@@ -15,4 +15,12 @@ def test_sine_wave_dtype(sine_wave_factory):
 
 def test_sine_wave_amplitude(sine_wave_factory):
     sine_wave = sine_wave_factory(440, 16000, 2.0, 0.5)
-    assert np.max(np.abs(sine_wave)) == pytest.approx(0.5, abs=0.01)
+    assert np.max(np.abs(sine_wave)) == pytest.approx(0.5, abs=0.001)
+
+
+def test_sine_wave_frequency(sine_wave_factory):
+    sine_wave = sine_wave_factory(440, 16000, 2.0, 0.5)
+    sign_diffs = np.diff(np.sign(sine_wave[sine_wave != 0]))
+    zero_crossing = np.sum(sign_diffs == 2)
+    estimated_frequency = zero_crossing / (2.0 * 2.0)
+    assert estimated_frequency == pytest.approx(440, abs=0.5)
