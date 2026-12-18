@@ -32,3 +32,9 @@ def test_sine_wave_frequency(sine_wave_factory):
 def test_invalid_sample_rate(sine_wave_factory, sample_rate):
     with pytest.raises(ValueError):
         sine_wave_factory(440, sample_rate, 2.0, 0.5)
+
+
+@pytest.mark.parametrize("duration", [-2.0, -0.5, 0.0])
+def test_invalid_duration(sine_wave_factory, duration):
+    with pytest.raises(ValueError):
+        sine_wave_factory(440, 16000, duration, 0.5)
