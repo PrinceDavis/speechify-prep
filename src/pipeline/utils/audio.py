@@ -43,3 +43,13 @@ def calculate_duration(audio_signal: np.ndarray, sample_rate: int) -> float:
     if axis is None:
         raise ValueError("Cannot calculate duration of audio signal with no time axis")
     return audio_signal.shape[axis] / sample_rate
+
+
+def serialize_pcm16(pcm: np.ndarray) -> bytes:
+    """Serialize a PCM16 waveform to a bytes object"""
+    axis = get_axis(pcm, "time")
+    if axis is None:
+        raise ValueError("Cannot serialize audio signal with no time axis")
+    if axis == 1:
+        pcm = pcm.T.copy()
+    return pcm.astype("<i2", copy=False).tobytes()

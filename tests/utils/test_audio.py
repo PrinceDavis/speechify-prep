@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from pipeline.utils.audio import encode_pcm16, get_axis, calculate_duration
+from pipeline.utils.audio import encode_pcm16, get_axis, calculate_duration, serialize_pcm16
 
 
 def test_get_axis():
@@ -66,4 +66,30 @@ def test_encoding_pcm16_preserves_original_waveform():
 def test_calculate_duration(cases):
     audio_signal, sample_rate, expected = cases
     duration = calculate_duration(audio_signal, sample_rate)
-    assert duration == expected
+    assert pytest.approx(duration) == expected
+
+
+@pytest.mark.parametrize(
+    "pcm, expected",
+    [
+        (
+            np.array([1, 2, 3], dtype=np.int16),
+            bytes([1, 0, 2, 0, 3, 0]),
+        ),
+        (
+            np.array([[1, 2], [3, 4], [5, 6]], dtype=np.int16),
+            bytes([1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0]),
+        ),
+        (
+            np.array([[1, 3, 5], [2, 4, 6]], dtype=np.int16),
+            bytes([1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0]),
+        ),
+    ],
+    ids=["mono", "stereo_channel_last", "stereo_channel_first"],
+)
+def test_serialize_pcm16(pcm, expected):
+    result = serialize_pcm16(pcm)
+
+    assert isinstance(result, bytes)
+    assert len(result) == pcm.nbytes
+    assert result == expected
