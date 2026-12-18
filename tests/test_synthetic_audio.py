@@ -56,3 +56,12 @@ def test_valid_amplitude(sine_wave_factory, amplitude):
 def test_invalid_frequency(sine_wave_factory, frequency):
     with pytest.raises(ValueError):
         sine_wave_factory(frequency, 16000, 2.0, 0.5)
+
+
+@pytest.mark.parametrize(
+    "case", [[12000, 48000, 96000], [7999, 16000, 32000], [440, 16000, 32000]]
+)
+def test_valid_frequency(sine_wave_factory, case):
+    frequency, sample_rate, expected_sample_count = case
+    sine_wave = sine_wave_factory(frequency, sample_rate, 2.0, 0.5)
+    assert len(sine_wave) == expected_sample_count
