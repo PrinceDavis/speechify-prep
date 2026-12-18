@@ -6,6 +6,7 @@ import pytest
 def sine_wave_factory():
     def sine_wave(frequency, sample_rate, duration, amplitude=1.0):
         t = np.arange(duration * sample_rate) / sample_rate
-        return amplitude * np.sin(2 * np.pi * frequency * t)
+        wave = amplitude * np.sin(2 * np.pi * frequency * t)
+        return wave.astype(np.float32)
 
     return sine_wave
