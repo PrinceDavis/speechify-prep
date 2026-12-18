@@ -3,9 +3,7 @@ from typing import Literal
 import numpy as np
 
 
-def get_axis(
-    audio_signal: np.ndarray, dimension: Literal["time", "channels"]
-) -> int | None:
+def get_axis(audio_signal: np.ndarray, dimension: Literal["time", "channels"]) -> int | None:
     if dimension not in ("time", "channels"):
         raise ValueError(f"Invalid dimension: {dimension}")
 
@@ -40,4 +38,3 @@ def encode_pcm16(waveform: np.ndarray) -> np.ndarray:
     scale_factor = 32768.0
     pcm_waveform = waveform * scale_factor
     return np.clip(pcm_waveform, -32768, 32767).astype(np.int16)
-    return np.array([])

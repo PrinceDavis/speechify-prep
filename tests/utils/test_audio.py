@@ -44,3 +44,10 @@ def test_encode_pcm16(case):
     encoded = encode_pcm16(waveform)
     np.testing.assert_array_equal(encoded, expected)
     assert encoded.dtype == np.int16
+
+
+def test_encoding_pcm16_preserves_original_waveform():
+    waveform = np.array([-1.0, -0.5, 0.0, 0.5, 1.0], dtype=np.float32)
+    original_waveform = waveform.copy()
+    encode_pcm16(waveform)
+    np.testing.assert_array_equal(waveform, original_waveform)
