@@ -11,6 +11,8 @@ def sine_wave_factory():
             raise ValueError("Duration must be positive")
         if amplitude < 0.0 or amplitude > 1.0:
             raise ValueError("Amplitude must be between 0.0 and 1.0")
+        if frequency <= 0 or frequency >= sample_rate / 2:
+            raise ValueError("Frequency must be between 0 and sample rate / 2")
         t = np.arange(duration * sample_rate) / sample_rate
         wave = amplitude * np.sin(2 * np.pi * frequency * t)
         return wave.astype(np.float32)

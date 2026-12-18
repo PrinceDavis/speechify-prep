@@ -50,3 +50,9 @@ def test_invalid_amplitude(sine_wave_factory, amplitude):
 def test_valid_amplitude(sine_wave_factory, amplitude):
     sine_wave = sine_wave_factory(440, 16000, 2.0, amplitude)
     assert np.max(np.abs(sine_wave)) == pytest.approx(amplitude, abs=0.001)
+
+
+@pytest.mark.parametrize("frequency", [-440, 0, 8000, 8001, 12000])
+def test_invalid_frequency(sine_wave_factory, frequency):
+    with pytest.raises(ValueError):
+        sine_wave_factory(frequency, 16000, 2.0, 0.5)
