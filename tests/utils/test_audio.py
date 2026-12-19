@@ -120,13 +120,14 @@ def test_write_mono_wav(tmp_path, sine_wave_factory):
         assert wav.getnframes() == 32000
 
 
-def test_write_stereo_wav_channel_first(tmp_path, sine_wave_factory):
+@pytest.mark.parametrize("axis", [0, 1], ids=["channel_first", "channel_last"])
+def test_write_stereo_wav(tmp_path, sine_wave_factory, axis):
     sample_rate = 16000
     duration = 2.0
     left = sine_wave_factory(440, sample_rate, duration, 0.5)
     right = sine_wave_factory(880, sample_rate, duration, 0.5)
-    waveform = np.stack([left, right], axis=0)
-    path = str(tmp_path / "stereo_channel_first.wav")
+    waveform = np.stack([left, right], axis=axis)
+    path = str(tmp_path / "stereo.wav")
 
     write_wav(path, waveform, sample_rate)
 
