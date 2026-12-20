@@ -1,8 +1,10 @@
 import json
+
 import numpy as np
 import pytest
-from pipeline.runner import build, Episode, Cue, load_episodes
+
 from pipeline.ingestion import read_wav
+from pipeline.runner import Cue, Episode, build, load_episodes
 from pipeline.utils.audio import write_wav
 
 

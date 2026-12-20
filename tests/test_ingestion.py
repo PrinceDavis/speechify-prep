@@ -1,6 +1,8 @@
 import wave
+
 import numpy as np
 import pytest
+
 from pipeline.ingestion import Metadata, decode_pcm, read_metadata, read_wav
 
 

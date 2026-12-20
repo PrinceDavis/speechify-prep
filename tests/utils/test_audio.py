@@ -1,12 +1,13 @@
-import numpy as np
-import wave
-import pytest
 import os
+import wave
+
+import numpy as np
+import pytest
 
 from pipeline.utils.audio import (
+    calculate_duration,
     encode_pcm16,
     get_axis,
-    calculate_duration,
     serialize_pcm16,
     write_wav,
 )

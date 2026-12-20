@@ -1,8 +1,8 @@
 """1. Read integer PCM without changing its amplitude, channels or rate."""
-from dataclasses import dataclass
-from pathlib import Path
 import struct
 import wave
+from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 

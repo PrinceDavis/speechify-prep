@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
-from pipeline.standardization import to_mono, resample
+
+from pipeline.standardization import resample, to_mono
 
 
 @pytest.mark.parametrize("width", [1, 2, 3, 4])

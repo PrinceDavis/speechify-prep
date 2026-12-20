@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from pipeline.segmentation import Cue, segment
 
 

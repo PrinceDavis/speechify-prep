@@ -1,6 +1,8 @@
 import json
+
 import numpy as np
-from pipeline.dataset import save_clip, write_jsonl, stable_id
+
+from pipeline.dataset import save_clip, stable_id, write_jsonl
 
 
 def test_identity_vs_content(tmp_path):

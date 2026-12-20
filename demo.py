@@ -1,9 +1,11 @@
 """Create two artificial episodes. The labels are illustrative, not speech."""
 from pathlib import Path
+
 import numpy as np
-from pipeline.utils.audio import write_wav
+
 from pipeline.dataset import write_jsonl
 from pipeline.runner import build, load_episodes
+from pipeline.utils.audio import write_wav
 
 
 def demo(root):

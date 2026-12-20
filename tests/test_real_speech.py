@@ -1,9 +1,11 @@
 """Optional public reference recording. No network calls during tests."""
 import os
+
 import pytest
-from pipeline.ingestion import read_wav, Metadata
-from pipeline.standardization import standardize
+
+from pipeline.ingestion import Metadata, read_wav
 from pipeline.quality import measure
+from pipeline.standardization import standardize
 
 
 @pytest.mark.skipif(not os.getenv("ENGLISH_WAV"), reason="See README for the reference WAV")

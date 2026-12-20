@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
-from pipeline.preprocessing import trim_edges, normalize
-from pipeline.quality import rms, rejection_reasons
+
+from pipeline.preprocessing import normalize, trim_edges
+from pipeline.quality import rejection_reasons, rms
 
 
 def test_offsets():

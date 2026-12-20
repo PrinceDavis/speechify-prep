@@ -1,17 +1,17 @@
 """9. One episode in memory at a time. Keep the clip and its cue together."""
-from dataclasses import dataclass
-from pathlib import Path
 import json
 import tempfile
+from dataclasses import dataclass
+from pathlib import Path
 
 from .dataset import save_clip, write_jsonl
 from .ingestion import read_wav
-from .standardization import standardize
-from .segmentation import Cue, bounds
-from .quality import Limits, rejection_reasons
 from .preprocessing import normalize, trim_edges
-from .transcripts import check_transcript
+from .quality import Limits, rejection_reasons
+from .segmentation import Cue, bounds
 from .splitting import split
+from .standardization import standardize
+from .transcripts import check_transcript
 
 RATE = 16000
 

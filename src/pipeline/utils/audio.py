@@ -1,5 +1,5 @@
-from typing import Literal
 import wave
+from typing import Literal
 
 import numpy as np
 

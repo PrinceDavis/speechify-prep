@@ -1,7 +1,7 @@
 """3. Boundaries use decimal seconds and half-open intervals [start, end)."""
-from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_UP
 import math
+from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .utils.audio import write_wav, encode_pcm16
+from .utils.audio import encode_pcm16, write_wav
 
 
 def stable_id(*parts):

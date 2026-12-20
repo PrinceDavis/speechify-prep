@@ -1,5 +1,6 @@
 """5. Trim only the edges and keep their offsets for transcript alignment."""
 import numpy as np
+
 from .quality import rms
 
 
