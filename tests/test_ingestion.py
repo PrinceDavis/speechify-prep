@@ -3,33 +3,42 @@ import wave
 import numpy as np
 import pytest
 
-from pipeline.ingestion import Metadata, decode_pcm, read_metadata, read_wav
+from pipeline.domain import Metadata
+from pipeline.ingestion import decode_pcm, read_metadata, read_wav
 
 
-@pytest.mark.parametrize("channels", [1, 2])
-def test_known_recording(tmp_path, channels):
+@pytest.mark.parametrize("channel_count", [1, 2])
+def test_known_recording(tmp_path, channel_count):
     path = tmp_path / "speech.wav"
     expected = np.arange(-4, 4, dtype="<i2")
     with wave.open(str(path), "wb") as f:
-        f.setparams((channels, 2, 8000, 0, "NONE", ""))
+        f.setparams((channel_count, 2, 8000, 0, "NONE", ""))
         f.writeframes(expected.tobytes())
     m = read_metadata(path)
-    assert m == Metadata(8000, channels, 2, 8 // channels)
-    assert m.duration == 8 / channels / 8000
+    frame_count = len(expected) // channel_count
+    assert m == Metadata(
+        sample_rate=8000, channel_count=channel_count, bytes_per_sample=2, frame_count=frame_count
+    )
+    assert m.duration == frame_count / 8000
     a = read_wav(path)
     assert a.samples.dtype == np.int16
-    np.testing.assert_array_equal(a.samples, expected if channels == 1 else expected.reshape(-1, 2))
+    np.testing.assert_array_equal(
+        a.samples, expected if channel_count == 1 else expected.reshape(-1, 2)
+    )
     path.write_bytes(path.read_bytes()[:-2])
     with pytest.raises(ValueError, match="Truncated"):
         read_wav(path)
 
 
-@pytest.mark.parametrize("width", [1, 2, 3, 4])
-def test_pcm_boundaries(width):
-    limit = 2 ** (width * 8 - 1)
-    values = [0, 128, 255] if width == 1 else [-limit, -1, 0, limit - 1]
-    data = b"".join(v.to_bytes(width, "little", signed=width != 1) for v in values)
-    np.testing.assert_array_equal(decode_pcm(data, width, 1), values)
+@pytest.mark.parametrize("bytes_per_sample", [1, 2, 3, 4])
+def test_pcm_boundaries(bytes_per_sample):
+    limit = 2 ** (bytes_per_sample * 8 - 1)
+    values = [0, 128, 255] if bytes_per_sample == 1 else [-limit, -1, 0, limit - 1]
+    data = b"".join(
+        v.to_bytes(bytes_per_sample, "little", signed=bytes_per_sample != 1) for v in values
+    )
+    decoded = decode_pcm(data, bytes_per_sample=bytes_per_sample, channel_count=1)
+    np.testing.assert_array_equal(decoded, values)
 
 
 def test_invalid(tmp_path):

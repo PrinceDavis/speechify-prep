@@ -1,9 +1,12 @@
-"""6. Whitespace-based speech-rate heuristic for English transcripts."""
+"""6. Clean transcript text and estimate speech rate from whitespace-separated words."""
+
 import math
 import unicodedata
 
+from .config import DEFAULT_SPEECH_RATE_LIMITS, SpeechRateLimits
 
-def clean_text(text):
+
+def clean_transcript(text: object) -> str:
     if not isinstance(text, str):
         raise ValueError("invalid_text")
     text = " ".join(unicodedata.normalize("NFC", text).split())
@@ -14,11 +17,24 @@ def clean_text(text):
     return text
 
 
-def check_transcript(text, seconds, min_wpm=30, max_wpm=350):
-    text = clean_text(text)
-    if not math.isfinite(seconds) or seconds <= 0:
+def validate_speech_rate(
+    transcript: str,
+    duration_seconds: float,
+    limits: SpeechRateLimits = DEFAULT_SPEECH_RATE_LIMITS,
+) -> list[str]:
+    """Return rejection reasons for the transcript at the trimmed audio duration."""
+    try:
+        words_per_minute = calculate_words_per_minute(transcript, duration_seconds)
+    except ValueError:
+        return ["invalid_duration"]
+
+    if not limits.min_wpm <= words_per_minute <= limits.max_wpm:
+        return ["speech_rate"]
+    return []
+
+
+def calculate_words_per_minute(transcript: str, duration_seconds: float) -> float:
+    if not math.isfinite(duration_seconds) or duration_seconds <= 0:
         raise ValueError("invalid_duration")
-    wpm = len(text.split()) * 60 / seconds
-    if not min_wpm <= wpm <= max_wpm:
-        raise ValueError("speech_rate")
-    return text
+    word_count = len(transcript.split())
+    return word_count * 60 / duration_seconds

@@ -3,8 +3,9 @@ import os
 
 import pytest
 
-from pipeline.ingestion import Metadata, read_wav
-from pipeline.quality import measure
+from pipeline.domain import Metadata
+from pipeline.ingestion import read_wav
+from pipeline.quality import measure_audio_quality
 from pipeline.standardization import standardize
 
 
@@ -15,4 +16,4 @@ def test_reference_speech():
     result = standardize(audio)
     assert len(result) == 43919
     assert abs(len(result)/16000 - audio.metadata.duration) <= .5/16000
-    assert 0.05 < measure(result, 16000)["rms"] < 0.08
+    assert 0.05 < measure_audio_quality(result, 16000).rms < 0.08
