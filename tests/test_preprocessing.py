@@ -1,25 +1,35 @@
 import numpy as np
 import pytest
-from pipeline.preprocessing import trim_edges, normalize
-from pipeline.quality import rms, rejection_reasons
+
+from pipeline.domain import AudioSegment
+from pipeline.preprocessing import normalize_amplitude, remove_leading_and_trailing_silence
+from pipeline.quality import rms, validate_audio_quality
 
 
-def test_offsets():
-    source = np.array([0, .2, 0, .3, 0, 0])
-    clip, first, stop = trim_edges(source)
-    assert (first, stop) == (1, 4)
-    np.testing.assert_array_equal(clip, [.2, 0, .3])
-    assert not np.shares_memory(clip, source)
-    assert trim_edges(np.zeros(4))[0].size == 0
+def test_silence_removal_preserves_internal_pauses_and_cue_offsets():
+    source = np.array([0.001, 0.2, 0.0005, 0, 0.3, -0.001, 0])
+    segment = AudioSegment(source, start_frame=20, sample_rate=10)
+    trimmed = remove_leading_and_trailing_silence(segment, quiet_threshold=0.001)
+    assert (trimmed.start_frame, trimmed.stop_frame) == (21, 25)
+    assert trimmed.duration == 0.4
+    np.testing.assert_array_equal(trimmed.samples, [0.2, 0.0005, 0, 0.3])
+    assert not np.shares_memory(trimmed.samples, source)
 
 
-def test_gain_and_order():
-    x = np.full(10, .002)
-    assert "low_rms" in rejection_reasons(x, 10)
-    y = normalize(x)
-    assert max(y) == pytest.approx(.95)
-    assert not rejection_reasons(y, 10)
-    assert rms(normalize(x, "rms", .1)) == pytest.approx(.1)
-    assert max(normalize(np.eye(10)[0], "rms", .9)) <= 1
-    assert not normalize(np.zeros(5)).any()
-    assert (x == .002).all()
+def test_all_silent_cue_leaves_no_samples():
+    segment = AudioSegment(np.zeros(4), start_frame=20, sample_rate=10)
+    trimmed = remove_leading_and_trailing_silence(segment)
+    assert trimmed.samples.size == 0
+    assert (trimmed.start_frame, trimmed.stop_frame) == (20, 20)
+
+
+def test_amplitude_normalization_can_hide_low_rms():
+    samples = np.full(10, 0.002)
+    assert "low_rms" in validate_audio_quality(AudioSegment(samples, start_frame=0, sample_rate=10))
+    normalized = normalize_amplitude(samples)
+    assert max(normalized) == pytest.approx(0.95)
+    assert not validate_audio_quality(AudioSegment(normalized, start_frame=0, sample_rate=10))
+    assert rms(normalize_amplitude(samples, "rms", 0.1)) == pytest.approx(0.1)
+    assert max(normalize_amplitude(np.eye(10)[0], "rms", 0.9)) <= 1
+    assert not normalize_amplitude(np.zeros(5)).any()
+    assert (samples == 0.002).all()

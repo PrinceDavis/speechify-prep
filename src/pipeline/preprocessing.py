@@ -1,25 +1,38 @@
-"""5. Trim only the edges and keep their offsets for transcript alignment."""
+"""5. Trim edge silence and normalize audio amplitude."""
+
 import numpy as np
+
+from .config import DEFAULT_AUDIO_QUALITY_LIMITS
+from .domain import AudioSegment
 from .quality import rms
 
 
-def trim_edges(x, threshold=0.001):
-    active = np.flatnonzero(np.abs(x) > threshold)
-    if not active.size:
-        return x[:0].copy(), 0, 0
-    first, stop = int(active[0]), int(active[-1]) + 1
-    return x[first:stop].copy(), first, stop
+def remove_leading_and_trailing_silence(
+    segment: AudioSegment, quiet_threshold: float = DEFAULT_AUDIO_QUALITY_LIMITS.quiet
+) -> AudioSegment:
+    """Preserve internal pauses and keep frame positions relative to the episode."""
+    active_indices = np.flatnonzero(np.abs(segment.samples) > quiet_threshold)
+    if active_indices.size:
+        start_offset = int(active_indices[0])
+        stop_offset = int(active_indices[-1]) + 1
+    else:
+        start_offset = stop_offset = 0
+    return AudioSegment(
+        samples=segment.samples[start_offset:stop_offset].copy(),
+        start_frame=segment.start_frame + start_offset,
+        sample_rate=segment.sample_rate,
+    )
 
 
-def normalize(x, mode="peak", target=0.95):
+def normalize_amplitude(samples, mode="peak", target=0.95):
     if mode not in ("peak", "rms") or not 0 < target <= 1:
         raise ValueError("Invalid normalization policy")
-    y = x.astype(np.float64)
-    if not np.isfinite(y).all():
+    normalized = samples.astype(np.float64)
+    if not np.isfinite(normalized).all():
         raise ValueError("Nonfinite samples")
-    peak = np.abs(y).max(initial=0)
+    peak = np.abs(normalized).max(initial=0)
     if peak:
-        level = peak if mode == "peak" else rms(y)
+        level = peak if mode == "peak" else rms(normalized)
         # RMS targets are best effort. Do not clip a high peak to reach one.
-        y *= min(target / level, 1 / peak)
-    return y.astype(np.float32)
+        normalized *= min(target / level, 1 / peak)
+    return normalized.astype(np.float32)

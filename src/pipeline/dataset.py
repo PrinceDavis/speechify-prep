@@ -1,36 +1,51 @@
-"""7. Keep source identity separate from duplicate audio detection."""
+"""7. Build clip records and persist the selected recordings."""
+
 import hashlib
 import json
 from pathlib import Path
 
-from .utils.audio import write_wav, encode_pcm16
+import numpy as np
+
+from .records import ClipRecord, ClipSource
+from .utils.audio import encode_pcm16, write_wav
+from .utils.identity import stable_id
 
 
-def stable_id(*parts):
-    payload = json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(payload.encode()).hexdigest()
+def build_clip_record(
+    source: ClipSource, normalized_samples: np.ndarray, sample_rate: int
+) -> ClipRecord:
+    """Identify the source location separately from the exported PCM16 waveform."""
+    clip_id = stable_id(source["episode"], source["start_frame"], source["stop_frame"], sample_rate)
+    pcm_bytes = encode_pcm16(normalized_samples).astype("<i2", copy=False).tobytes()
+    frame_count = len(normalized_samples)
+    return ClipRecord(
+        **source,
+        id=clip_id,
+        path=f"clips/{clip_id}.wav",
+        sample_rate=sample_rate,
+        frames=frame_count,
+        duration=frame_count / sample_rate,
+        audio_sha256=hashlib.sha256(pcm_bytes).hexdigest(),
+    )
 
 
-def write_jsonl(path, rows):
+def save_clip(root: Path, record: ClipRecord, normalized_samples: np.ndarray) -> None:
+    """Write a newly selected waveform to its dataset path."""
+    path = root / record["path"]
+    path.parent.mkdir(exist_ok=True)
+    write_wav(str(path), normalized_samples, record["sample_rate"])
+
+
+def rename_clip(root: Path, previous: ClipRecord, replacement: ClipRecord) -> None:
+    """Reuse the existing WAV when a different source wins for the same waveform."""
+    (root / previous["path"]).rename(root / replacement["path"])
+
+
+def write_jsonl(path, rows) -> int:
+    """Stream rows to disk and return the number written."""
+    count = 0
     with Path(path).open("w", encoding="utf-8") as out:
         for row in rows:
             print(json.dumps(row, ensure_ascii=False, sort_keys=True, allow_nan=False), file=out)
-
-
-def save_clip(root, rows, seen, source, clip, rate):
-    key = stable_id(source["episode"], source["start_frame"], source["stop_frame"], rate)
-    if key in rows:
-        return "duplicate_id"
-    # Compare what will actually be saved, even across different episodes.
-    data = encode_pcm16(clip).astype("<i2", copy=False).tobytes()
-    digest = hashlib.sha256(data).hexdigest()
-    if digest in seen:
-        return "duplicate_audio" if seen[digest] == source["text"] else "conflicting_text"
-    name = f"clips/{key}.wav"
-    path = Path(root) / name
-    path.parent.mkdir(exist_ok=True)
-    write_wav(str(path), clip, rate)
-    rows[key] = dict(source, id=key, path=name, sample_rate=rate, frames=len(clip),
-                     duration=len(clip)/rate, audio_sha256=digest)
-    seen[digest] = source["text"]
-    return None
+            count += 1
+    return count
